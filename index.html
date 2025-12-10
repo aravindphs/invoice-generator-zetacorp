@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Invoice Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- html2pdf.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
+        integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Left Side: Editor -->
+        <div class="editor-section">
+            <div class="editor-header">
+                <div class="logo-section">
+                    <span class="app-title">InvoiceGen</span>
+                </div>
+                <button class="btn btn-primary" id="downloadPdfBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Download PDF
+                </button>
+            </div>
+
+            <form id="invoiceForm">
+                <div class="section-title">Company Information</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Your Company</label>
+                        <input type="text" id="companyName" placeholder="Business Name" value="Acme Corp">
+                    </div>
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" id="companyOwner" placeholder="Your Name" value="John Doe">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="companyAddress" rows="2"
+                        placeholder="Street, City, Zip">123 Business St, Tech Hub, NY 10001</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Logo URL (Optional)</label>
+                    <input type="text" id="logoUrl" placeholder="https://example.com/logo.png">
+                </div>
+
+                <div class="section-title">Client Information</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Client Company</label>
+                        <input type="text" id="clientCompany" placeholder="Client Business" value="Client Industries">
+                    </div>
+                    <div class="form-group">
+                        <label>Client Name</label>
+                        <input type="text" id="clientName" placeholder="Contact Name" value="Jane Smith">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Client Address</label>
+                    <textarea id="clientAddress" rows="2"
+                        placeholder="Street, City, Zip">456 Client Rd, Business City, BC 90210</textarea>
+                </div>
+
+                <div class="section-title">Invoice Details</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Invoice Number</label>
+                        <input type="text" id="invoiceNumber" value="INV-001">
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="invoiceDate">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Due Date</label>
+                        <input type="date" id="dueDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Currency</label>
+                        <select id="currency">
+                            <option value="$">USD ($)</option>
+                            <option value="€">EUR (€)</option>
+                            <option value="£">GBP (£)</option>
+                            <option value="₹">INR (₹)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section-title">Items</div>
+                <!-- Items Header -->
+                <div class="items-header-row"
+                    style="display: grid; grid-template-columns: 3fr 1fr 1fr 1fr auto; gap: 0.5rem; margin-bottom: 0.5rem; font-weight: 600; color: #64748b; font-size: 0.9rem;">
+                    <span>Description</span>
+                    <span>Qty</span>
+                    <span>Price</span>
+                    <span>Total</span>
+                    <span></span>
+                </div>
+                <div id="itemsContainer" class="items-list">
+                    <!-- Items will be injected here via JS -->
+                </div>
+                <button type="button" class="btn btn-outline" id="addItemBtn">+ Add Item</button>
+
+                <!-- GST Section -->
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label>GST Percentage (%)</label>
+                    <input type="number" id="gstRate" value="18" placeholder="e.g. 18">
+                </div>
+
+                <div class="section-title">Notes & Terms</div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="notes" rows="2">Thank you for your business!</textarea>
+                </div>
+
+                <div class="section-title">Bank Details</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Bank Name</label>
+                        <input type="text" id="bankName" placeholder="e.g. HDFC Bank">
+                    </div>
+                    <div class="form-group">
+                        <label>Account Holder</label>
+                        <input type="text" id="accountName" placeholder="Name on Account">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Account Number</label>
+                        <input type="text" id="accountNumber" placeholder="************">
+                    </div>
+                    <div class="form-group">
+                        <label>IFSC / Branch</label>
+                        <input type="text" id="ifscCode" placeholder="IFSC Code">
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Right Side: Preview -->
+        <div class="preview-section">
+            <div id="invoicePreview" class="invoice-page">
+                <div class="invoice-header">
+                    <div class="invoice-from">
+                        <h1 class="invoice-title">INVOICE</h1>
+                        <!-- Logo will be inserted here if exists -->
+                        <div id="previewLogoContainer"></div>
+                        <br>
+                        <h3>From:</h3>
+                        <div id="previewCompany"></div>
+                        <div id="previewCompanyAddress"></div>
+                    </div>
+                    <div class="invoice-meta">
+                        <div class="meta-group">
+                            <div class="meta-label">Invoice #</div>
+                            <div class="meta-value" id="previewInvoiceNum"></div>
+                        </div>
+                        <div class="meta-group">
+                            <div class="meta-label">Date</div>
+                            <div class="meta-value" id="previewDate"></div>
+                        </div>
+                        <div class="meta-group">
+                            <div class="meta-label">Due Date</div>
+                            <div class="meta-value" id="previewDueDate"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="invoice-details-grid">
+                    <div class="invoice-to">
+                        <h3>Bill To:</h3>
+                        <div id="previewClient"></div>
+                        <div id="previewClientAddress"></div>
+                    </div>
+                </div>
+
+                <table class="invoice-table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th class="text-right">Qty</th>
+                            <th class="text-right">Price</th>
+                            <th class="text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="previewItemsBody">
+                        <!-- Preview rows here -->
+                    </tbody>
+                </table>
+
+                <div class="totals-section">
+                    <div class="totals-table">
+                        <div class="totals-row">
+                            <span>Subtotal</span>
+                            <span id="previewSubtotal"></span>
+                        </div>
+                        <div class="totals-row">
+                            <span>GST (<span id="previewTaxRate">18</span>%)</span>
+                            <span id="previewTax"></span>
+                        </div>
+                        <div class="totals-row final">
+                            <span>Total</span>
+                            <span id="previewTotal"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="invoice-footer">
+                    <div id="previewBankDetails" class="bank-details-box" style="display: none;">
+                        <!-- Bank details will appear here -->
+                    </div>
+                    <br>
+                    <h4>Notes:</h4>
+                    <p id="previewNotes"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
